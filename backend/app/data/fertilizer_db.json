@@ -1,0 +1,271 @@
+{
+  "organic_fertilizers": {
+    "all_purpose": [
+      {
+        "name": "Compost",
+        "npk": "Variable (typically 1-1-1)",
+        "description": "Decomposed organic matter that improves soil structure and provides slow-release nutrients",
+        "application": "Apply 2-4 inches as mulch or work into soil",
+        "best_for": ["All plants", "Soil building"]
+      },
+      {
+        "name": "Worm Castings",
+        "npk": "1-0-0",
+        "description": "Nutrient-rich worm manure with beneficial microbes",
+        "application": "Mix into soil or make compost tea",
+        "best_for": ["All plants", "Seedlings", "Transplants"]
+      },
+      {
+        "name": "Fish Emulsion",
+        "npk": "5-1-1",
+        "description": "Liquid fertilizer made from processed fish",
+        "application": "Dilute and apply every 2-3 weeks",
+        "best_for": ["Leafy vegetables", "Fast-growing plants"]
+      }
+    ],
+    "nitrogen_sources": [
+      {
+        "name": "Blood Meal",
+        "npk": "12-0-0",
+        "description": "Fast-acting nitrogen source from dried blood",
+        "application": "Side-dress or mix into soil sparingly",
+        "best_for": ["Leafy greens", "Corn", "Heavy feeders"]
+      },
+      {
+        "name": "Feather Meal",
+        "npk": "12-0-0",
+        "description": "Slow-release nitrogen from processed feathers",
+        "application": "Work into soil before planting",
+        "best_for": ["Long-season crops", "Perennials"]
+      },
+      {
+        "name": "Alfalfa Meal",
+        "npk": "3-1-2",
+        "description": "Gentle nitrogen source with growth hormones",
+        "application": "Work into soil or use as mulch",
+        "best_for": ["Roses", "Fruit trees", "Vegetables"]
+      }
+    ],
+    "phosphorus_sources": [
+      {
+        "name": "Bone Meal",
+        "npk": "3-15-0",
+        "description": "Slow-release phosphorus from ground bones",
+        "application": "Mix into soil at planting time",
+        "best_for": ["Root crops", "Bulbs", "Flowering plants"]
+      },
+      {
+        "name": "Rock Phosphate",
+        "npk": "0-3-0",
+        "description": "Very slow-release mineral phosphorus",
+        "application": "Apply once per year in fall",
+        "best_for": ["Long-term soil building", "Acidic soils"]
+      },
+      {
+        "name": "Fish Bone Meal",
+        "npk": "4-12-0",
+        "description": "Fast-acting phosphorus from fish bones",
+        "application": "Mix into soil or use as top-dressing",
+        "best_for": ["Transplants", "Flowering plants"]
+      }
+    ],
+    "potassium_sources": [
+      {
+        "name": "Kelp Meal",
+        "npk": "1-0-2",
+        "description": "Sea vegetable packed with micronutrients",
+        "application": "Work into soil or make liquid tea",
+        "best_for": ["All plants", "Stress resistance", "Fruiting plants"]
+      },
+      {
+        "name": "Greensand",
+        "npk": "0-0-3",
+        "description": "Slow-release potassium from marine deposits",
+        "application": "Apply once per year",
+        "best_for": ["Clay soils", "Long-term improvement"]
+      },
+      {
+        "name": "Wood Ash",
+        "npk": "0-1-3",
+        "description": "Potassium and lime from burned wood",
+        "application": "Use sparingly, raises pH",
+        "best_for": ["Acidic soils", "Tomatoes", "Root crops"]
+      }
+    ],
+    "complete_fertilizers": [
+      {
+        "name": "Organic All-Purpose (4-4-4)",
+        "npk": "4-4-4",
+        "description": "Balanced organic fertilizer blend",
+        "application": "Apply every 4-6 weeks during growing season",
+        "best_for": ["Vegetables", "Flowers", "General use"]
+      },
+      {
+        "name": "Organic Bloom Booster (3-9-4)",
+        "npk": "3-9-4",
+        "description": "Higher phosphorus for flowering and fruiting",
+        "application": "Apply when plants begin to flower",
+        "best_for": ["Tomatoes", "Peppers", "Flowering plants"]
+      }
+    ]
+  },
+  "synthetic_fertilizers": {
+    "all_purpose": [
+      {
+        "name": "Miracle-Gro All Purpose",
+        "npk": "24-8-16",
+        "description": "Water-soluble complete fertilizer",
+        "application": "Mix with water, apply every 1-2 weeks",
+        "best_for": ["Container plants", "Quick boost"]
+      },
+      {
+        "name": "Osmocote Smart-Release",
+        "npk": "14-14-14",
+        "description": "Coated pellets release nutrients over 4-6 months",
+        "application": "Mix into soil at planting",
+        "best_for": ["Containers", "Low-maintenance feeding"]
+      },
+      {
+        "name": "Peters Professional (20-20-20)",
+        "npk": "20-20-20",
+        "description": "Professional-grade balanced fertilizer",
+        "application": "Dissolve in water, apply weekly",
+        "best_for": ["Greenhouse", "Professional use"]
+      }
+    ],
+    "vegetables": [
+      {
+        "name": "Miracle-Gro Vegetable Food",
+        "npk": "18-18-21",
+        "description": "Formulated for vegetable gardens",
+        "application": "Apply every 7-14 days",
+        "best_for": ["Vegetables", "Herbs"]
+      },
+      {
+        "name": "Jobe's Vegetable Spikes",
+        "npk": "2-7-4",
+        "description": "Pre-measured fertilizer spikes",
+        "application": "Insert spikes around plant every 8 weeks",
+        "best_for": ["In-ground vegetables", "Convenience"]
+      }
+    ],
+    "flowering": [
+      {
+        "name": "Miracle-Gro Bloom Booster",
+        "npk": "15-30-15",
+        "description": "High phosphorus for abundant blooms",
+        "application": "Apply every 7-14 days during blooming",
+        "best_for": ["Flowers", "Flowering shrubs"]
+      },
+      {
+        "name": "Schultz Bloom Plus",
+        "npk": "10-54-10",
+        "description": "Ultra-high phosphorus bloom enhancer",
+        "application": "Use sparingly during flowering period",
+        "best_for": ["Roses", "Orchids", "Show-quality blooms"]
+      }
+    ],
+    "tomatoes": [
+      {
+        "name": "Miracle-Gro Tomato Food",
+        "npk": "18-18-21",
+        "description": "Specially formulated for tomatoes",
+        "application": "Feed every 7-14 days",
+        "best_for": ["Tomatoes", "Vegetables", "Fruits"]
+      },
+      {
+        "name": "Jobe's Tomato Fertilizer Spikes",
+        "npk": "2-7-4",
+        "description": "Continuous-feed spikes for tomatoes",
+        "application": "Insert near plant base every 8 weeks",
+        "best_for": ["In-ground tomatoes", "Convenience"]
+      }
+    ],
+    "lawn": [
+      {
+        "name": "Scotts Turf Builder",
+        "npk": "32-0-4",
+        "description": "High-nitrogen lawn fertilizer",
+        "application": "Apply 4 times per year",
+        "best_for": ["Lawns", "Turfgrass"]
+      }
+    ]
+  },
+  "specialty_amendments": {
+    "calcium": [
+      {
+        "name": "Gypsum (Calcium Sulfate)",
+        "npk": "0-0-0",
+        "description": "Adds calcium without changing pH",
+        "application": "Apply to soil surface and water in",
+        "best_for": ["Clay soil improvement", "Blossom end rot prevention"]
+      },
+      {
+        "name": "Lime (Calcium Carbonate)",
+        "npk": "0-0-0",
+        "description": "Raises pH and adds calcium",
+        "application": "Apply in fall, work into soil",
+        "best_for": ["Acidic soils", "pH adjustment"]
+      }
+    ],
+    "micronutrients": [
+      {
+        "name": "Epsom Salt (Magnesium Sulfate)",
+        "npk": "0-0-0",
+        "description": "Provides magnesium and sulfur",
+        "application": "Dissolve in water or sprinkle around plants",
+        "best_for": ["Tomatoes", "Peppers", "Roses"]
+      },
+      {
+        "name": "Chelated Iron",
+        "npk": "0-0-0",
+        "description": "Quickly available iron for plants",
+        "application": "Spray on leaves or apply to soil",
+        "best_for": ["Iron deficiency", "Acid-loving plants"]
+      }
+    ],
+    "soil_conditioners": [
+      {
+        "name": "Sulfur",
+        "npk": "0-0-0",
+        "description": "Lowers soil pH over time",
+        "application": "Apply in fall for spring planting",
+        "best_for": ["Alkaline soil", "Acid-loving plants"]
+      },
+      {
+        "name": "Mycorrhizal Fungi",
+        "npk": "0-0-0",
+        "description": "Beneficial fungi that enhance root function",
+        "application": "Mix with soil at planting",
+        "best_for": ["Transplants", "Stressed plants", "Poor soils"]
+      }
+    ]
+  },
+  "application_tips": {
+    "general": [
+      "Always water plants before and after fertilizing to prevent root burn",
+      "Follow package instructions for application rates",
+      "More is not better - over-fertilizing can damage plants",
+      "Apply fertilizer to moist soil, never to dry soil",
+      "Keep fertilizer away from plant stems to avoid burning"
+    ],
+    "organic": [
+      "Organic fertilizers release nutrients more slowly than synthetic",
+      "Apply organic fertilizers more frequently but in smaller amounts",
+      "Organic matter improves soil structure in addition to feeding plants",
+      "Compost and aged manure are safe to use year-round"
+    ],
+    "synthetic": [
+      "Synthetic fertilizers provide nutrients immediately",
+      "Use with caution around young or stressed plants",
+      "Flush soil occasionally to prevent salt buildup",
+      "Best for quick fixes and container plants"
+    ],
+    "timing": [
+      "Fertilize most plants in early spring as growth begins",
+      "Feed heavy feeders every 2-3 weeks during growing season",
+      "Reduce or stop fertilizing in fall as plants prepare for dormancy",
+      "Don't fertilize stressed, diseased, or newly transplanted plants (wait 2-3 weeks)"
+    ]
+  }
+}

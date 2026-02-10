@@ -1,0 +1,328 @@
+{
+  "Apple": {
+    "common_name": "Apple",
+    "scientific_name": "Malus domestica",
+    "type": "fruit_tree",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 6.0,
+    "ph_max": 7.0,
+    "nitrogen": "moderate",
+    "phosphorus": "moderate",
+    "potassium": "high",
+    "care_tips": [
+      "Prune annually in late winter",
+      "Thin fruit in early summer for better quality",
+      "Watch for apple scab and rust in humid climates"
+    ],
+    "common_diseases": ["Apple scab", "Fire blight", "Cedar apple rust", "Powdery mildew"],
+    "harvest_info": {
+      "season": "late_summer_fall",
+      "indicators": "Color change and easy stem separation"
+    }
+  },
+  "Tomato": {
+    "common_name": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "type": "vegetable",
+    "water_needs": "high",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 6.0,
+    "ph_max": 6.8,
+    "nitrogen": "high",
+    "phosphorus": "high",
+    "potassium": "high",
+    "care_tips": [
+      "Stake or cage plants for support",
+      "Prune suckers for better fruit production",
+      "Mulch heavily to retain moisture",
+      "Water consistently to prevent blossom end rot"
+    ],
+    "common_diseases": ["Early blight", "Late blight", "Septoria leaf spot", "Bacterial spot", "Fusarium wilt"],
+    "harvest_info": {
+      "season": "summer_fall",
+      "indicators": "Full color development and slight softness"
+    }
+  },
+  "Potato": {
+    "common_name": "Potato",
+    "scientific_name": "Solanum tuberosum",
+    "type": "vegetable",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "sandy_loam",
+    "ph_min": 5.0,
+    "ph_max": 6.5,
+    "nitrogen": "moderate",
+    "phosphorus": "moderate",
+    "potassium": "high",
+    "care_tips": [
+      "Hill soil around plants as they grow",
+      "Keep tubers covered to prevent greening",
+      "Stop watering 2 weeks before harvest"
+    ],
+    "common_diseases": ["Early blight", "Late blight", "Potato scab", "Blackleg"],
+    "harvest_info": {
+      "season": "late_summer",
+      "indicators": "Plants die back and tubers have firm skins"
+    }
+  },
+  "Pepper": {
+    "common_name": "Bell Pepper",
+    "scientific_name": "Capsicum annuum",
+    "type": "vegetable",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 6.0,
+    "ph_max": 6.8,
+    "nitrogen": "moderate",
+    "phosphorus": "high",
+    "potassium": "high",
+    "care_tips": [
+      "Mulch to keep roots cool",
+      "Stake tall varieties",
+      "Harvest regularly to encourage production"
+    ],
+    "common_diseases": ["Bacterial spot", "Blossom end rot", "Phytophthora blight"],
+    "harvest_info": {
+      "season": "summer_fall",
+      "indicators": "Full size reached, color development depends on variety"
+    }
+  },
+  "Grape": {
+    "common_name": "Grape",
+    "scientific_name": "Vitis vinifera",
+    "type": "fruit_vine",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "sandy_loam",
+    "ph_min": 5.5,
+    "ph_max": 7.0,
+    "nitrogen": "low",
+    "phosphorus": "moderate",
+    "potassium": "high",
+    "care_tips": [
+      "Prune heavily in late winter",
+      "Train vines on support structure",
+      "Thin clusters for better fruit quality",
+      "Avoid overhead watering to reduce disease"
+    ],
+    "common_diseases": ["Black rot", "Downy mildew", "Powdery mildew", "Botrytis"],
+    "harvest_info": {
+      "season": "late_summer_fall",
+      "indicators": "Sugar development and full color"
+    }
+  },
+  "Corn": {
+    "common_name": "Corn",
+    "scientific_name": "Zea mays",
+    "type": "grain",
+    "water_needs": "high",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 6.0,
+    "ph_max": 6.8,
+    "nitrogen": "high",
+    "phosphorus": "moderate",
+    "potassium": "moderate",
+    "care_tips": [
+      "Plant in blocks for better pollination",
+      "Side-dress with nitrogen when knee-high",
+      "Provide consistent moisture during tasseling"
+    ],
+    "common_diseases": ["Common rust", "Northern corn leaf blight", "Gray leaf spot"],
+    "harvest_info": {
+      "season": "summer",
+      "indicators": "Silks turn brown and kernels release milky liquid when punctured"
+    }
+  },
+  "Strawberry": {
+    "common_name": "Strawberry",
+    "scientific_name": "Fragaria × ananassa",
+    "type": "fruit",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "sandy_loam",
+    "ph_min": 5.5,
+    "ph_max": 6.5,
+    "nitrogen": "moderate",
+    "phosphorus": "moderate",
+    "potassium": "high",
+    "care_tips": [
+      "Mulch with straw to keep berries clean",
+      "Remove runners for better fruit production",
+      "Renovate plants after harvest",
+      "Protect from birds with netting"
+    ],
+    "common_diseases": ["Leaf scab", "Powdery mildew", "Gray mold"],
+    "harvest_info": {
+      "season": "spring_summer",
+      "indicators": "Full red color development"
+    }
+  },
+  "Blueberry": {
+    "common_name": "Blueberry",
+    "scientific_name": "Vaccinium corymbosum",
+    "type": "fruit_shrub",
+    "water_needs": "high",
+    "light": "full_sun",
+    "soil_type": "acidic_loam",
+    "ph_min": 4.5,
+    "ph_max": 5.5,
+    "nitrogen": "low",
+    "phosphorus": "low",
+    "potassium": "moderate",
+    "care_tips": [
+      "Maintain acidic soil with sulfur",
+      "Mulch with pine needles or wood chips",
+      "Prune old canes in late winter",
+      "Use acidifying fertilizer only"
+    ],
+    "common_diseases": ["Mummy berry", "Leaf spot", "Anthracnose"],
+    "harvest_info": {
+      "season": "summer",
+      "indicators": "Deep blue color and easy release from stem"
+    }
+  },
+  "Cherry": {
+    "common_name": "Cherry",
+    "scientific_name": "Prunus avium",
+    "type": "fruit_tree",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 6.0,
+    "ph_max": 7.0,
+    "nitrogen": "moderate",
+    "phosphorus": "moderate",
+    "potassium": "moderate",
+    "care_tips": [
+      "Prune to maintain open center",
+      "Protect from birds with netting",
+      "Thin fruit for larger cherries"
+    ],
+    "common_diseases": ["Powdery mildew", "Brown rot", "Leaf spot"],
+    "harvest_info": {
+      "season": "early_summer",
+      "indicators": "Full color and sweetness development"
+    }
+  },
+  "Peach": {
+    "common_name": "Peach",
+    "scientific_name": "Prunus persica",
+    "type": "fruit_tree",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "sandy_loam",
+    "ph_min": 6.0,
+    "ph_max": 6.5,
+    "nitrogen": "moderate",
+    "phosphorus": "low",
+    "potassium": "moderate",
+    "care_tips": [
+      "Thin fruit heavily for larger peaches",
+      "Prune annually to maintain productivity",
+      "Spray for peach leaf curl in dormant season"
+    ],
+    "common_diseases": ["Bacterial spot", "Brown rot", "Peach leaf curl"],
+    "harvest_info": {
+      "season": "summer",
+      "indicators": "Color change and slight softness"
+    }
+  },
+  "Squash": {
+    "common_name": "Squash",
+    "scientific_name": "Cucurbita pepo",
+    "type": "vegetable",
+    "water_needs": "high",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 6.0,
+    "ph_max": 6.8,
+    "nitrogen": "high",
+    "phosphorus": "moderate",
+    "potassium": "high",
+    "care_tips": [
+      "Mulch to retain moisture",
+      "Hand-pollinate if necessary",
+      "Harvest regularly to encourage production"
+    ],
+    "common_diseases": ["Powdery mildew", "Downy mildew", "Bacterial wilt"],
+    "harvest_info": {
+      "season": "summer_fall",
+      "indicators": "Depends on variety - summer squash when small, winter squash when skin hardens"
+    }
+  },
+  "Soybean": {
+    "common_name": "Soybean",
+    "scientific_name": "Glycine max",
+    "type": "legume",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 6.0,
+    "ph_max": 7.0,
+    "nitrogen": "low",
+    "phosphorus": "moderate",
+    "potassium": "moderate",
+    "care_tips": [
+      "Inoculate seeds with rhizobia bacteria",
+      "Avoid high nitrogen fertilizers",
+      "Control weeds early in season"
+    ],
+    "common_diseases": ["Soybean rust", "Frogeye leaf spot", "Bacterial blight"],
+    "harvest_info": {
+      "season": "fall",
+      "indicators": "Pods turn brown and leaves drop"
+    }
+  },
+  "Orange": {
+    "common_name": "Orange",
+    "scientific_name": "Citrus × sinensis",
+    "type": "fruit_tree",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "sandy_loam",
+    "ph_min": 6.0,
+    "ph_max": 7.5,
+    "nitrogen": "high",
+    "phosphorus": "low",
+    "potassium": "moderate",
+    "care_tips": [
+      "Fertilize regularly during growing season",
+      "Protect from frost in winter",
+      "Prune to remove dead wood and suckers"
+    ],
+    "common_diseases": ["Citrus greening (Huanglongbing)", "Citrus canker", "Root rot"],
+    "harvest_info": {
+      "season": "winter_spring",
+      "indicators": "Full color development and sweetness"
+    }
+  },
+  "Raspberry": {
+    "common_name": "Raspberry",
+    "scientific_name": "Rubus idaeus",
+    "type": "fruit_shrub",
+    "water_needs": "moderate",
+    "light": "full_sun",
+    "soil_type": "loamy",
+    "ph_min": 5.6,
+    "ph_max": 6.2,
+    "nitrogen": "moderate",
+    "phosphorus": "moderate",
+    "potassium": "high",
+    "care_tips": [
+      "Prune old canes after fruiting",
+      "Mulch to suppress weeds and retain moisture",
+      "Provide trellis support for canes"
+    ],
+    "common_diseases": ["Anthracnose", "Cane blight", "Powdery mildew"],
+    "harvest_info": {
+      "season": "summer",
+      "indicators": "Full color and easy release from receptacle"
+    }
+  }
+}

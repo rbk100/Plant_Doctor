@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: plant-doctor-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./plant_doctor.db
+      - DEBUG=True
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/models:/app/models
+      - ./backend/plant_doctor.db:/app/plant_doctor.db
+    networks:
+      - plant-doctor-network
+    restart: unless-stopped
+
+  # Frontend (Nginx serving built React app)
+  frontend:
+    image: nginx:alpine
+    container_name: plant-doctor-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+    networks:
+      - plant-doctor-network
+    restart: unless-stopped
+
+networks:
+  plant-doctor-network:
+    driver: bridge
+
+volumes:
+  uploads:
+  models:
