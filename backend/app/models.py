@@ -90,6 +90,7 @@ class TreatmentPlan(Base):
 
     # Treatment information
     disease_name = Column(String, nullable=False)
+    disease_category = Column(String, nullable=False)  # fungal, bacterial, viral, pest, environmental
     severity = Column(String, nullable=False)  # mild, moderate, severe
     treatment_duration_days = Column(Integer, nullable=True)
     expected_recovery_time = Column(String, nullable=True)  # "7-10 days", "2-3 weeks"
@@ -106,8 +107,9 @@ class TreatmentPlan(Base):
     can_be_saved = Column(Boolean, default=True)
     prognosis_notes = Column(Text, nullable=True)
 
-    # Relationship to steps
+    # Relationships
     steps = relationship("TreatmentStep", back_populates="treatment_plan", cascade="all, delete-orphan")
+    progress_photos = relationship("ProgressPhoto", back_populates="treatment_plan", cascade="all, delete-orphan", order_by="ProgressPhoto.upload_date")
 
     def __repr__(self):
         return f"<TreatmentPlan(id={self.id}, disease={self.disease_name}, status={self.status})>"
@@ -153,3 +155,39 @@ class TreatmentStep(Base):
 
     def __repr__(self):
         return f"<TreatmentStep(id={self.id}, step={self.step_number}, title={self.title})>"
+
+
+class ProgressPhoto(Base):
+    """
+    Progress photos for tracking plant recovery over time.
+    Linked to treatment plans to monitor healing progress with before/after comparison.
+    """
+    __tablename__ = "progress_photos"
+
+    id = Column(Integer, primary_key=True, index=True)
+    treatment_plan_id = Column(Integer, ForeignKey("treatment_plans.id", ondelete="CASCADE"), nullable=False)
+
+    # Photo information
+    image_path = Column(String, nullable=False)
+    upload_date = Column(DateTime(timezone=True), server_default=func.now())
+    days_since_treatment_start = Column(Integer, nullable=True)  # Auto-calculated from treatment start
+
+    # User assessment
+    health_improvement_score = Column(Float, nullable=True)  # 0-100 scale
+    user_notes = Column(Text, nullable=True)
+    visible_changes = Column(JSON, nullable=True)  # Array of observed improvements
+
+    # Image metadata
+    image_size = Column(Integer, nullable=True)
+    image_width = Column(Integer, nullable=True)
+    image_height = Column(Integer, nullable=True)
+
+    # Optional AI re-assessment
+    ai_health_assessment = Column(String, nullable=True)  # healthy, diseased, improving
+    ai_confidence = Column(Float, nullable=True)
+
+    # Relationship
+    treatment_plan = relationship("TreatmentPlan", back_populates="progress_photos")
+
+    def __repr__(self):
+        return f"<ProgressPhoto(id={self.id}, plan_id={self.treatment_plan_id}, day={self.days_since_treatment_start})>"

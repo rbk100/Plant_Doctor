@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Leaf, CheckCircle, AlertTriangle, XCircle,
-  ArrowLeft, Activity, Droplets, FlaskConical, ListChecks
+  ArrowLeft, Activity, Droplets, FlaskConical, ListChecks, ClipboardCheck
 } from 'lucide-react'
 import HealthReport from './HealthReport'
 import SoilAdvice from './SoilAdvice'
 import FertilizerPlan from './FertilizerPlan'
 import CareTasks from './CareTasks'
+import TreatmentPlan from './TreatmentPlan'
 
 const AnalysisResults = ({ result, onNewAnalysis }) => {
   const [activeTab, setActiveTab] = useState('health')
+  const [treatmentPlan, setTreatmentPlan] = useState(result?.treatment_plan || null)
 
   if (!result) return null
 
@@ -24,6 +26,10 @@ const AnalysisResults = ({ result, onNewAnalysis }) => {
     fertilizer_recommendation,
     care_tasks
   } = result
+
+  const handleTreatmentUpdate = (updatedPlan) => {
+    setTreatmentPlan(updatedPlan)
+  }
 
   const getHealthBadge = () => {
     if (health_status === 'healthy') {
@@ -55,6 +61,11 @@ const AnalysisResults = ({ result, onNewAnalysis }) => {
     { id: 'fertilizer', label: 'Nutrients', icon: FlaskConical },
     { id: 'care', label: 'Care Plan', icon: ListChecks }
   ]
+
+  // Add Treatment tab if plant is diseased
+  if (health_status !== 'healthy' && disease_name) {
+    tabs.push({ id: 'treatment', label: 'Treatment', icon: ClipboardCheck })
+  }
 
   return (
     <div className="space-y-6">
@@ -171,6 +182,12 @@ const AnalysisResults = ({ result, onNewAnalysis }) => {
             )}
             {activeTab === 'care' && care_tasks && (
               <CareTasks tasks={care_tasks} />
+            )}
+            {activeTab === 'treatment' && (
+              <TreatmentPlan
+                treatmentPlan={treatmentPlan}
+                onUpdate={handleTreatmentUpdate}
+              />
             )}
           </motion.div>
         </AnimatePresence>

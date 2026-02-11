@@ -152,6 +152,7 @@ class TreatmentPlan(BaseModel):
     next_action_description: str = Field(..., description="Next action to take")
     next_followup_date: Optional[datetime] = Field(None, description="Next follow-up date")
     steps: List[TreatmentStep] = Field(default=[], description="Treatment steps")
+    progress_photos: List['ProgressPhoto'] = Field(default=[], description="Progress photos tracking recovery")
     created_at: Optional[datetime] = Field(None, description="When plan was created")
     updated_at: Optional[datetime] = Field(None, description="When plan was last updated")
 
@@ -168,6 +169,47 @@ class TreatmentStepUpdate(BaseModel):
     """Update a treatment step's completion status."""
     is_completed: bool = Field(..., description="Whether step is completed")
     completion_notes: Optional[str] = Field(None, description="Notes about completion")
+
+
+class ProgressPhoto(BaseModel):
+    """Progress photo for tracking recovery over time."""
+    id: int = Field(..., description="Photo ID")
+    treatment_plan_id: int = Field(..., description="Treatment plan ID")
+    image_path: str = Field(..., description="Path to uploaded image")
+    upload_date: datetime = Field(..., description="When photo was uploaded")
+    days_since_treatment_start: Optional[int] = Field(None, description="Days since treatment started")
+    health_improvement_score: Optional[float] = Field(None, description="User-provided health score (0-100)")
+    user_notes: Optional[str] = Field(None, description="User notes about progress")
+    visible_changes: Optional[List[dict]] = Field(None, description="Observed changes")
+    ai_health_assessment: Optional[str] = Field(None, description="AI health assessment (healthy/diseased)")
+    ai_confidence: Optional[float] = Field(None, description="AI confidence score")
+    image_width: Optional[int] = Field(None, description="Image width in pixels")
+    image_height: Optional[int] = Field(None, description="Image height in pixels")
+
+    class Config:
+        from_attributes = True
+
+
+class RecoveryTimeline(BaseModel):
+    """Complete recovery timeline with all progress photos."""
+    treatment_plan_id: int = Field(..., description="Treatment plan ID")
+    treatment_start_date: datetime = Field(..., description="When treatment started")
+    total_days_elapsed: int = Field(..., description="Days since treatment started")
+    initial_photo_path: str = Field(..., description="Original analysis photo")
+    progress_photos: List[ProgressPhoto] = Field(default=[], description="All progress photos")
+    overall_improvement: Optional[float] = Field(None, description="Overall improvement percentage")
+
+    class Config:
+        from_attributes = True
+
+
+class HealthComparisonMetrics(BaseModel):
+    """Metrics comparing before/after health states."""
+    initial_health_status: str = Field(..., description="Initial health status")
+    current_health_status: str = Field(..., description="Current health status")
+    improvement_percentage: float = Field(..., description="Calculated improvement percentage")
+    days_elapsed: int = Field(..., description="Days between initial and current photos")
+    visible_improvements: List[str] = Field(default=[], description="List of observed improvements")
 
 
 class AnalysisResult(BaseModel):

@@ -163,4 +163,135 @@ export const checkHealth = async () => {
   }
 };
 
+/**
+ * Get treatment plan for an analysis.
+ * @param {number} analysisId - Analysis ID
+ * @returns {Promise<Object>} Treatment plan
+ */
+export const getTreatmentPlan = async (analysisId) => {
+  try {
+    const response = await api.get(`/api/analysis/${analysisId}/treatment-plan`);
+    return response.data;
+  } catch (error) {
+    // If 404, no treatment plan exists - return null instead of throwing
+    if (error.response?.status === 404) {
+      return null;
+    }
+    throw new Error(
+      error.response?.data?.detail || 'Failed to fetch treatment plan'
+    );
+  }
+};
+
+/**
+ * Update a treatment step's completion status.
+ * @param {number} planId - Treatment plan ID
+ * @param {number} stepNumber - Step number to update
+ * @param {boolean} isCompleted - Completion status
+ * @param {string} notes - Optional completion notes
+ * @returns {Promise<Object>} Updated treatment plan
+ */
+export const updateTreatmentStep = async (planId, stepNumber, isCompleted, notes = null) => {
+  try {
+    const response = await api.put(
+      `/api/treatment-plan/${planId}/step/${stepNumber}`,
+      {
+        is_completed: isCompleted,
+        completion_notes: notes
+      }
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.detail || 'Failed to update treatment step'
+    );
+  }
+};
+
+/**
+ * Upload a progress photo for a treatment plan.
+ * @param {number} planId - Treatment plan ID
+ * @param {File} imageFile - Image file to upload
+ * @param {string} notes - Optional user notes
+ * @returns {Promise<Object>} Created progress photo
+ */
+export const uploadProgressPhoto = async (planId, imageFile, notes = null) => {
+  const formData = new FormData();
+  formData.append('file', imageFile);
+  if (notes) {
+    formData.append('user_notes', notes);
+  }
+
+  try {
+    const response = await api.post(
+      `/api/treatment-plan/${planId}/progress-photo`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.detail || 'Failed to upload progress photo'
+    );
+  }
+};
+
+/**
+ * Get recovery timeline for a treatment plan.
+ * @param {number} planId - Treatment plan ID
+ * @returns {Promise<Object>} Recovery timeline with all photos
+ */
+export const getRecoveryTimeline = async (planId) => {
+  try {
+    const response = await api.get(`/api/treatment-plan/${planId}/timeline`);
+    return response.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.detail || 'Failed to fetch recovery timeline'
+    );
+  }
+};
+
+/**
+ * Compare before/after photos.
+ * @param {number} planId - Treatment plan ID
+ * @param {number} photoId - Progress photo ID
+ * @returns {Promise<Object>} Comparison metrics
+ */
+export const compareProgress = async (planId, photoId) => {
+  try {
+    const response = await api.get(
+      `/api/treatment-plan/${planId}/compare/${photoId}`
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.detail || 'Failed to compare progress'
+    );
+  }
+};
+
+/**
+ * Delete a progress photo.
+ * @param {number} planId - Treatment plan ID
+ * @param {number} photoId - Progress photo ID
+ * @returns {Promise<Object>} Success message
+ */
+export const deleteProgressPhoto = async (planId, photoId) => {
+  try {
+    const response = await api.delete(
+      `/api/treatment-plan/${planId}/progress-photo/${photoId}`
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error(
+      error.response?.data?.detail || 'Failed to delete progress photo'
+    );
+  }
+};
+
 export default api;

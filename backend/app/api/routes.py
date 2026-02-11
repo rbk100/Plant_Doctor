@@ -2,9 +2,9 @@
 API routes for Plant Doctor API.
 Handles image upload, analysis, and history endpoints.
 """
-from fastapi import APIRouter, File, UploadFile, Depends, HTTPException, status
+from fastapi import APIRouter, File, UploadFile, Form, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from typing import List
 import os
 import uuid
@@ -12,7 +12,7 @@ from datetime import datetime
 import logging
 
 from ..database import get_db
-from ..models import Analysis, TreatmentPlan as TreatmentPlanModel, TreatmentStep as TreatmentStepModel
+from ..models import Analysis, TreatmentPlan as TreatmentPlanModel, TreatmentStep as TreatmentStepModel, ProgressPhoto as ProgressPhotoModel
 from ..schemas import (
     AnalysisResult,
     AnalysisSummary,
@@ -24,7 +24,10 @@ from ..schemas import (
     DiseaseDetails,
     TreatmentPlan,
     TreatmentPlanCreate,
-    TreatmentStepUpdate
+    TreatmentStepUpdate,
+    ProgressPhoto,
+    RecoveryTimeline,
+    HealthComparisonMetrics
 )
 from ..config import settings
 from ..ml.preprocessor import is_valid_image_format, validate_image_size
@@ -38,6 +41,65 @@ from ..services.treatment_planner import get_treatment_planner
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+# ========== Helper Functions ==========
+
+def create_treatment_plan_with_steps(
+    db: Session,
+    analysis_id: int,
+    plan_data: dict
+) -> TreatmentPlanModel:
+    """
+    Helper function to create a treatment plan with steps.
+    Eliminates code duplication between /analyze and /treatment-plan endpoints.
+
+    Args:
+        db: Database session
+        analysis_id: ID of the analysis to link to
+        plan_data: Treatment plan data from treatment planner
+
+    Returns:
+        Created TreatmentPlanModel instance with steps
+    """
+    # Create treatment plan record
+    treatment_plan = TreatmentPlanModel(
+        analysis_id=analysis_id,
+        disease_name=plan_data["disease_name"],
+        disease_category=plan_data["disease_category"],
+        severity=plan_data["severity"],
+        treatment_duration_days=plan_data["treatment_duration_days"],
+        expected_recovery_time=plan_data["expected_recovery_time"],
+        can_be_saved=plan_data["can_be_saved"],
+        prognosis_notes=plan_data["prognosis_notes"],
+        next_action_description=plan_data["next_action_description"],
+        status="active",
+        progress_percentage=0.0
+    )
+
+    db.add(treatment_plan)
+    db.commit()
+    db.refresh(treatment_plan)
+
+    # Create treatment steps
+    for step_data in plan_data["steps"]:
+        treatment_step = TreatmentStepModel(
+            treatment_plan_id=treatment_plan.id,
+            step_number=step_data["step_number"],
+            title=step_data["title"],
+            description=step_data["description"],
+            timing_description=step_data.get("timing_description"),
+            specific_method=step_data.get("specific_method"),
+            checklist_items=step_data.get("checklist_items", []),
+            products_needed=step_data.get("products_needed", []),
+            warnings=step_data.get("warnings", []),
+            is_completed=False
+        )
+        db.add(treatment_step)
+
+    db.commit()
+
+    return treatment_plan
 
 
 @router.post("/analyze", response_model=AnalysisResult)
@@ -184,41 +246,8 @@ async def analyze_plant(
                 plant_species=species
             )
 
-            # Create treatment plan record
-            treatment_plan = TreatmentPlanModel(
-                analysis_id=analysis.id,
-                disease_name=plan_data["disease_name"],
-                severity=plan_data["severity"],
-                treatment_duration_days=plan_data["treatment_duration_days"],
-                expected_recovery_time=plan_data["expected_recovery_time"],
-                can_be_saved=plan_data["can_be_saved"],
-                prognosis_notes=plan_data["prognosis_notes"],
-                next_action_description=plan_data["next_action_description"],
-                status="active",
-                progress_percentage=0.0
-            )
-
-            db.add(treatment_plan)
-            db.commit()
-            db.refresh(treatment_plan)
-
-            # Create treatment steps
-            for step_data in plan_data["steps"]:
-                treatment_step = TreatmentStepModel(
-                    treatment_plan_id=treatment_plan.id,
-                    step_number=step_data["step_number"],
-                    title=step_data["title"],
-                    description=step_data["description"],
-                    timing_description=step_data.get("timing_description"),
-                    specific_method=step_data.get("specific_method"),
-                    checklist_items=step_data.get("checklist_items", []),
-                    products_needed=step_data.get("products_needed", []),
-                    warnings=step_data.get("warnings", []),
-                    is_completed=False
-                )
-                db.add(treatment_step)
-
-            db.commit()
+            # Create treatment plan with steps using helper function
+            treatment_plan = create_treatment_plan_with_steps(db, analysis.id, plan_data)
             treatment_plan_id = treatment_plan.id
             logger.info(f"Treatment plan created: ID {treatment_plan_id}")
 
@@ -255,11 +284,13 @@ async def analyze_plant(
         # Get treatment plan if created
         treatment_plan_response = None
         if treatment_plan_id:
-            treatment_plan = db.query(TreatmentPlanModel).filter(
-                TreatmentPlanModel.id == treatment_plan_id
-            ).first()
-            if treatment_plan:
-                treatment_plan_response = TreatmentPlan.model_validate(treatment_plan)
+            # Query fresh from database with eager loading of steps
+            treatment_plan_for_response = db.query(TreatmentPlanModel).options(
+                joinedload(TreatmentPlanModel.steps)
+            ).filter(TreatmentPlanModel.id == treatment_plan_id).first()
+
+            if treatment_plan_for_response:
+                treatment_plan_response = TreatmentPlan.model_validate(treatment_plan_for_response)
 
         # Build complete response with ALL details
         result = AnalysisResult(
@@ -557,42 +588,8 @@ async def create_treatment_plan(
             plant_species=analysis.plant_species
         )
 
-        # Create treatment plan record
-        treatment_plan = TreatmentPlanModel(
-            analysis_id=analysis.id,
-            disease_name=plan_data["disease_name"],
-            severity=plan_data["severity"],
-            treatment_duration_days=plan_data["treatment_duration_days"],
-            expected_recovery_time=plan_data["expected_recovery_time"],
-            can_be_saved=plan_data["can_be_saved"],
-            prognosis_notes=plan_data["prognosis_notes"],
-            next_action_description=plan_data["next_action_description"],
-            status="active",
-            progress_percentage=0.0
-        )
-
-        db.add(treatment_plan)
-        db.commit()
-        db.refresh(treatment_plan)
-
-        # Create treatment steps
-        for step_data in plan_data["steps"]:
-            treatment_step = TreatmentStepModel(
-                treatment_plan_id=treatment_plan.id,
-                step_number=step_data["step_number"],
-                title=step_data["title"],
-                description=step_data["description"],
-                timing_description=step_data.get("timing_description"),
-                specific_method=step_data.get("specific_method"),
-                checklist_items=step_data.get("checklist_items", []),
-                products_needed=step_data.get("products_needed", []),
-                warnings=step_data.get("warnings", []),
-                is_completed=False
-            )
-            db.add(treatment_step)
-
-        db.commit()
-        db.refresh(treatment_plan)
+        # Create treatment plan with steps using helper function
+        treatment_plan = create_treatment_plan_with_steps(db, analysis.id, plan_data)
 
         logger.info(f"Treatment plan created: ID {treatment_plan.id}")
 
@@ -789,4 +786,339 @@ async def update_treatment_step(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update treatment step: {str(e)}"
+        )
+
+
+# ========== Recovery Timeline Endpoints ==========
+
+@router.post("/treatment-plan/{plan_id}/progress-photo", response_model=ProgressPhoto)
+async def upload_progress_photo(
+    plan_id: int,
+    file: UploadFile = File(..., description="Progress photo to upload"),
+    user_notes: str = Form(None),
+    db: Session = Depends(get_db)
+):
+    """
+    Upload a progress photo for tracking recovery over time.
+
+    Args:
+        plan_id: Treatment plan ID
+        file: Image file to upload
+        user_notes: Optional notes from user
+        db: Database session
+
+    Returns:
+        Created ProgressPhoto record
+    """
+    try:
+        # Validate treatment plan exists
+        treatment_plan = db.query(TreatmentPlanModel).filter(
+            TreatmentPlanModel.id == plan_id
+        ).first()
+
+        if not treatment_plan:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Treatment plan {plan_id} not found"
+            )
+
+        # Validate file format
+        if not is_valid_image_format(file.filename):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid file format. Allowed: {', '.join(settings.allowed_extensions)}"
+            )
+
+        # Read and validate file size
+        file_content = await file.read()
+        if not validate_image_size(file_content):
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"File too large. Maximum size: {settings.max_file_size / 1024 / 1024:.1f}MB"
+            )
+
+        # Generate unique filename with progress prefix
+        file_extension = file.filename.split('.')[-1]
+        unique_filename = f"progress_{uuid.uuid4()}.{file_extension}"
+        file_path = os.path.join(settings.upload_dir, unique_filename)
+
+        # Save file
+        with open(file_path, "wb") as f:
+            f.write(file_content)
+
+        logger.info(f"Progress photo saved: {file_path}")
+
+        # Get image dimensions
+        from PIL import Image
+        with Image.open(file_path) as img:
+            img_width, img_height = img.size
+
+        # Calculate days since treatment started (strip timezone for SQLite compatibility)
+        now = datetime.utcnow()
+        treatment_start = treatment_plan.created_at.replace(tzinfo=None) if treatment_plan.created_at and treatment_plan.created_at.tzinfo else treatment_plan.created_at
+        days_elapsed = (now - treatment_start).days if treatment_start else 0
+
+        # Optional: Run AI health assessment
+        ai_assessment = None
+        ai_confidence = None
+        try:
+            plant_id_service = get_plant_id_service()
+            health_check = plant_id_service.identify_plant(file_content)
+            # Check if plant is healthy
+            is_healthy_check = health_check.get("is_healthy", False)
+            ai_assessment = "healthy" if is_healthy_check else "diseased"
+            # Get confidence from first health assessment
+            health_suggestions = health_check.get("health_assessment", {}).get("diseases", [])
+            if health_suggestions:
+                ai_confidence = health_suggestions[0].get("probability", 0.0)
+        except Exception as e:
+            logger.warning(f"AI health assessment failed: {e}")
+
+        # Create progress photo record
+        progress_photo = ProgressPhotoModel(
+            treatment_plan_id=plan_id,
+            image_path=file_path,
+            days_since_treatment_start=days_elapsed,
+            user_notes=user_notes,
+            image_size=len(file_content),
+            image_width=img_width,
+            image_height=img_height,
+            ai_health_assessment=ai_assessment,
+            ai_confidence=ai_confidence
+        )
+
+        db.add(progress_photo)
+        db.commit()
+        db.refresh(progress_photo)
+
+        logger.info(f"Progress photo created: ID {progress_photo.id} for plan {plan_id}")
+
+        return ProgressPhoto.model_validate(progress_photo)
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to upload progress photo: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to upload progress photo: {str(e)}"
+        )
+
+
+@router.get("/treatment-plan/{plan_id}/timeline", response_model=RecoveryTimeline)
+async def get_recovery_timeline(
+    plan_id: int,
+    db: Session = Depends(get_db)
+):
+    """
+    Get complete recovery timeline with all progress photos.
+
+    Args:
+        plan_id: Treatment plan ID
+        db: Database session
+
+    Returns:
+        RecoveryTimeline with initial and progress photos
+    """
+    try:
+        # Get treatment plan with progress photos
+        treatment_plan = db.query(TreatmentPlanModel).options(
+            joinedload(TreatmentPlanModel.progress_photos)
+        ).filter(TreatmentPlanModel.id == plan_id).first()
+
+        if not treatment_plan:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Treatment plan {plan_id} not found"
+            )
+
+        # Get original analysis photo
+        analysis = db.query(Analysis).filter(
+            Analysis.id == treatment_plan.analysis_id
+        ).first()
+
+        if not analysis:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Analysis {treatment_plan.analysis_id} not found"
+            )
+
+        # Calculate total days elapsed (strip timezone for SQLite compatibility)
+        now = datetime.utcnow()
+        created = treatment_plan.created_at.replace(tzinfo=None) if treatment_plan.created_at and treatment_plan.created_at.tzinfo else treatment_plan.created_at
+        total_days = (now - created).days if created else 0
+
+        # Calculate overall improvement based on AI assessments
+        overall_improvement = None
+        if treatment_plan.progress_photos:
+            healthy_photos = [
+                p for p in treatment_plan.progress_photos
+                if p.ai_health_assessment == "healthy"
+            ]
+            if len(treatment_plan.progress_photos) > 0:
+                overall_improvement = (len(healthy_photos) / len(treatment_plan.progress_photos)) * 100
+
+        timeline = RecoveryTimeline(
+            treatment_plan_id=plan_id,
+            treatment_start_date=treatment_plan.created_at,
+            total_days_elapsed=total_days,
+            initial_photo_path=analysis.image_path,
+            progress_photos=[ProgressPhoto.model_validate(p) for p in treatment_plan.progress_photos],
+            overall_improvement=overall_improvement
+        )
+
+        return timeline
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to fetch timeline: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch recovery timeline: {str(e)}"
+        )
+
+
+@router.get("/treatment-plan/{plan_id}/compare/{photo_id}", response_model=HealthComparisonMetrics)
+async def compare_progress(
+    plan_id: int,
+    photo_id: int,
+    db: Session = Depends(get_db)
+):
+    """
+    Compare initial photo with a specific progress photo.
+
+    Args:
+        plan_id: Treatment plan ID
+        photo_id: Progress photo ID to compare
+        db: Database session
+
+    Returns:
+        HealthComparisonMetrics with comparison data
+    """
+    try:
+        # Get treatment plan
+        treatment_plan = db.query(TreatmentPlanModel).filter(
+            TreatmentPlanModel.id == plan_id
+        ).first()
+
+        if not treatment_plan:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Treatment plan {plan_id} not found"
+            )
+
+        # Get analysis for initial health status
+        analysis = db.query(Analysis).filter(
+            Analysis.id == treatment_plan.analysis_id
+        ).first()
+
+        # Get progress photo
+        progress_photo = db.query(ProgressPhotoModel).filter(
+            ProgressPhotoModel.id == photo_id,
+            ProgressPhotoModel.treatment_plan_id == plan_id
+        ).first()
+
+        if not progress_photo:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Progress photo {photo_id} not found"
+            )
+
+        # Calculate improvement
+        initial_status = analysis.health_status if analysis else "diseased"
+        current_status = progress_photo.ai_health_assessment or "unknown"
+
+        # Simple improvement calculation
+        improvement = 0.0
+        if current_status == "healthy" and initial_status != "healthy":
+            improvement = 100.0
+        elif current_status == "healthy":
+            improvement = 100.0
+        elif current_status == initial_status:
+            improvement = 50.0
+        elif current_status == "unknown":
+            improvement = 50.0
+
+        # Get visible improvements from notes
+        visible_improvements = []
+        if progress_photo.user_notes:
+            visible_improvements.append(progress_photo.user_notes)
+        if progress_photo.visible_changes:
+            for change in progress_photo.visible_changes:
+                if isinstance(change, dict) and change.get("description"):
+                    visible_improvements.append(change["description"])
+
+        days_elapsed = progress_photo.days_since_treatment_start or 0
+
+        metrics = HealthComparisonMetrics(
+            initial_health_status=initial_status,
+            current_health_status=current_status,
+            improvement_percentage=improvement,
+            days_elapsed=days_elapsed,
+            visible_improvements=visible_improvements
+        )
+
+        return metrics
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to compare progress: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to compare progress: {str(e)}"
+        )
+
+
+@router.delete("/treatment-plan/{plan_id}/progress-photo/{photo_id}")
+async def delete_progress_photo(
+    plan_id: int,
+    photo_id: int,
+    db: Session = Depends(get_db)
+):
+    """
+    Delete a progress photo.
+
+    Args:
+        plan_id: Treatment plan ID
+        photo_id: Progress photo ID
+        db: Database session
+
+    Returns:
+        Success message
+    """
+    try:
+        # Get progress photo
+        progress_photo = db.query(ProgressPhotoModel).filter(
+            ProgressPhotoModel.id == photo_id,
+            ProgressPhotoModel.treatment_plan_id == plan_id
+        ).first()
+
+        if not progress_photo:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Progress photo {photo_id} not found"
+            )
+
+        # Delete image file
+        if os.path.exists(progress_photo.image_path):
+            os.remove(progress_photo.image_path)
+            logger.info(f"Deleted image file: {progress_photo.image_path}")
+
+        # Delete database record
+        db.delete(progress_photo)
+        db.commit()
+
+        logger.info(f"Deleted progress photo: {photo_id}")
+
+        return {"message": f"Progress photo {photo_id} deleted successfully"}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to delete progress photo: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to delete progress photo: {str(e)}"
         )
